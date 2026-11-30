@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { errMsg } from "@/lib/api";
 import { scriptFor } from "@/lib/demoScripts";
+import { speakLine, stopSpeech, synth } from "@/lib/speech";
 import { getOutbox, pushOutbox, flushOutbox, getDraft, setDraft, newClientId } from "@/lib/outbox";
 
 const demoKey = (id) => `clinflow_demo_${id}`;
@@ -21,6 +22,16 @@ export function useCapture({ id, enc, setEnc, api }) {
   const timer = useRef(null);
   const demo = useRef({ line: Number(localStorage.getItem(demoKey(id)) || 0), word: 0 });
   const commitRef = useRef(null);
+  // Optional voice for the SIMULATED conversation (browser speech; off by default).
+  const [sound, setSoundState] = useState(false);
+  const soundRef = useRef(false);
+  const speaking = useRef(false);
+  const spokenLine = useRef(-1);
+  const setSound = useCallback((on) => {
+    soundRef.current = on;
+    setSoundState(on);
+    if (!on) { stopSpeech(); speaking.current = false; spokenLine.current = -1; }
+  }, []);
 
   useEffect(() => { if (enc?.patient?.language) setLanguage(enc.patient.language); }, [enc?.patient?.language]);
 
@@ -63,7 +74,10 @@ export function useCapture({ id, enc, setEnc, api }) {
   }, [id, language, mode, speaker, setLive, sync]);
   commitRef.current = commit;
 
-  const stopDemo = () => { clearInterval(timer.current); timer.current = null; };
+  const stopDemo = () => {
+    clearInterval(timer.current); timer.current = null;
+    stopSpeech(); speaking.current = false; spokenLine.current = -1;
+  };
 
   const startDemo = useCallback(() => {
     const script = scriptFor(enc.patient);
@@ -71,8 +85,14 @@ export function useCapture({ id, enc, setEnc, api }) {
       const d = demo.current;
       const line = script[d.line];
       if (!line) { stopDemo(); setState("idle"); toast.info("Simulated conversation finished"); return; }
+      if (soundRef.current && spokenLine.current !== d.line) {
+        spokenLine.current = d.line;
+        speaking.current = true;
+        speakLine(line, () => { speaking.current = false; });
+      }
       const words = line.text.split(" ");
       if (d.word < words.length) { d.word += 1; setLive(words.slice(0, d.word).join(" ")); return; }
+      if (soundRef.current && speaking.current) return;   // let the voice finish the line first
       commitRef.current(line.text, { speaker: line.speaker, source: "demo_simulation" });
       d.line += 1; d.word = 0;
       localStorage.setItem(demoKey(id), String(d.line));
@@ -142,7 +162,7 @@ export function useCapture({ id, enc, setEnc, api }) {
   const switchMode = (m) => { stopDemo(); setState("idle"); setMode(m); };
 
   return {
-    mode, switchMode, language, setLanguage, speaker, setSpeaker, state, live, setLive, online, pending,
+    mode, switchMode, sound, setSound, canSpeak: !!synth, language, setLanguage, speaker, setSpeaker, state, live, setLive, online, pending,
     deviceSavedAt, recoveredDraft, setRecoveredDraft, commit, toggleMic, interrupt, resume, sync,
   };
 }
