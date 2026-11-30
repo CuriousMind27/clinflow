@@ -1,0 +1,68 @@
+
+@media print {
+  @page { size: A4; margin: 0; }
+  body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  [data-sonner-toaster] { display: none !important; }
+  .handover-sheet { width: 210mm; min-height: auto; }
+}
+
+.mic-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid rgba(7, 163, 140, 0.55);
+  animation: mic-ripple 1.8s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.mic-ring.delay {
+  animation-delay: 0.9s;
+}
+@keyframes mic-ripple {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(1.75); opacity: 0; }
+}
+
+.wave-bar {
+  width: 4px;
+  border-radius: 4px;
+  background: #07A38C;
+  animation: wave 0.9s ease-in-out infinite;
+}
+@keyframes wave {
+  0%, 100% { height: 6px; }
+  50% { height: 26px; }
+}
+
+.urgent-pulse {
+  animation: urgent 1.6s ease-in-out infinite;
+}
+@keyframes urgent {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(200, 40, 40, 0.35); }
+  50% { box-shadow: 0 0 0 6px rgba(200, 40, 40, 0); }
+}
+
+.fade-up {
+  animation: fadeUp 0.45s ease-out both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.grain {
+  background-image: radial-gradient(rgba(10, 35, 66, 0.05) 1px, transparent 1px);
+  background-size: 14px 14px;
+}
+
+.caret-live::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-left: 2px;
+  background: #07A38C;
+  vertical-align: text-bottom;
+  animation: blink 1s steps(1) infinite;
+}
+@keyframes blink {
+  50% { opacity: 0; }
+}
