@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AudioLines, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { scriptFor } from "@/lib/demoScripts";
-import { synth, speakLine as speak } from "@/lib/speech";
+import { synth, speakLine as speak, unlockSpeech } from "@/lib/speech";
 
 // Landing-page preview: plays the SIMULATED Rajesh conversation word by word and shows
 // what ClinFlow picks up as each line arrives. Runs entirely in the browser (no API, no key).
@@ -89,7 +89,7 @@ export default function DemoPreview() {
         </button>
         <Wave on={live} />
         {synth && (
-          <button type="button" onClick={() => { setSound((s) => !s); setPlaying(true); }}
+          <button type="button" onClick={() => { if (!sound) unlockSpeech(); setSound(!sound); setPlaying(true); }}
             className={`ml-auto flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${sound ? "bg-teal text-white" : "bg-white/10 text-white/80 hover:bg-white/20"}`}
             aria-label={sound ? "Turn sound off" : "Turn sound on"} aria-pressed={sound} data-testid="demo-preview-sound">
             {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
