@@ -102,6 +102,28 @@ _IMRAN = {
 }
 
 
+# Matches the generic simulated conversation every other (newly registered) patient gets.
+_GENERIC = {
+    "fields": {
+        "presenting_complaint": ("cough", "Cough", "I have had a cough for about a week", "clear"),
+        "duration": ("about a week", "About 1 week; fever since yesterday", "a cough for about a week, and since yesterday a little fever", "clear"),
+        "associated_symptoms": ("fever", "Mild fever since yesterday", "since yesterday a little fever", "clear"),
+        "medications": ("no other medicines", "None", "No other medicines", "clear"),
+        "allergies": ("no allergies", "No known allergies", "no allergies that I know of", "clear"),
+    },
+    "ambiguities": [],
+    "contradictions": [],
+    "follow_up_questions": [
+        {"needs": "cough", "question": "Is the cough dry, or do you bring up phlegm?", "patient_phrasing": "Is the cough dry, or does phlegm come out?",
+         "reason": "Type of cough not mentioned", "field": "presenting_complaint"},
+        {"needs": "cough", "question": "Any breathlessness or chest pain?", "patient_phrasing": "Do you feel short of breath or any chest pain?",
+         "reason": "Not asked", "field": "associated_symptoms"},
+    ],
+    "red_flags": [],
+    "languages_detected": ["English"],
+}
+
+
 def _sample_for(name: str):
     n = (name or "").lower()
     if "rajesh" in n:
@@ -113,10 +135,15 @@ def _sample_for(name: str):
     return None
 
 
+def has_sample(patient_name: str, segments: list) -> bool:
+    """Seeded demo patient, or a conversation that is entirely the simulated demo."""
+    return is_demo_patient(patient_name) or (bool(segments) and all(s.get("source") == "demo_simulation" for s in segments))
+
+
 def extract(transcript: str, patient_name: str) -> dict:
-    """Sample extraction for a demo patient, limited to what the transcript already contains."""
+    """Sample extraction for a demo conversation, limited to what the transcript already contains."""
     t = transcript.lower()
-    sample = _sample_for(patient_name)
+    sample = _sample_for(patient_name) or _GENERIC
     if not sample:
         return {"fields": {}, "ambiguities": [], "contradictions": [], "follow_up_questions": [],
                 "red_flags": [], "languages_detected": []}

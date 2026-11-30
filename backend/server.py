@@ -478,7 +478,7 @@ async def analyze(enc_id: str, member: dict = Depends(NURSE)):
                                            [{"q": f["question"], "a": f.get("answer", "")} for f in answered])
     except clinical_ai.KeyNotSet:
         # No key: demo patients get built-in, clearly-labelled sample results.
-        if not demo_samples.is_demo_patient(enc["patient"].get("name", "")):
+        if not demo_samples.has_sample(enc["patient"].get("name", ""), enc["segments"]):
             raise HTTPException(503, AI_KEY_MSG)
         result, sample = demo_samples.extract(_transcript(enc), enc["patient"]["name"]), True
     except Exception as exc:
