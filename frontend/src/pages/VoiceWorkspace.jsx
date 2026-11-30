@@ -111,12 +111,12 @@ export default function VoiceWorkspace() {
 
       {enc.analysis?.sample && (
         <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900" data-testid="sample-notice">
-          <span className="font-semibold">Sample result:</span> no AI key is set, so ClinFlow is showing built-in demo data for this synthetic patient. Add EMERGENT_LLM_KEY to use real AI extraction.
+          <span className="font-semibold">Sample result:</span> no AI key is set, so ClinFlow is showing built-in demo data for this simulated conversation. Add EMERGENT_LLM_KEY to use real AI extraction.
         </p>
       )}
       {reading && <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="reading-status"><Loader2 className="h-4 w-4 animate-spin text-teal" />ClinFlow is reading the conversation…</p>}
       {failedAt.current === saved && saved > analysed && (
-        <p className="text-sm text-amber-800" data-testid="reading-failed">ClinFlow could not read the latest words. They are saved. <button type="button" className="font-semibold underline" onClick={() => { failedAt.current = -1; refresh(); }} data-testid="reading-retry-btn">Try again</button> or fill in the details by hand from the menu.</p>
+        <p className="text-sm text-amber-800" data-testid="reading-failed">ClinFlow could not read the latest words. They are saved. <button type="button" className="font-semibold underline" onClick={() => { failedAt.current = -1; refresh(); }} data-testid="reading-retry-btn">Try again</button> or fill in the details by hand from the menu. Without an AI key (EMERGENT_LLM_KEY), ClinFlow can only read the Demo (simulated) conversations.</p>
       )}
       {clear && <p className="flex items-center gap-2 text-sm text-emerald-700" data-testid="nothing-needed"><CheckCircle2 className="h-4 w-4" />Nothing more to ask. Add vitals, then review.</p>}
       <NextQuestion key={enc.follow_ups.find((f) => f.status === "open")?.id} items={enc.follow_ups}
