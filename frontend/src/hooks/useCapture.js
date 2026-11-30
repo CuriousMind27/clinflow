@@ -2,14 +2,15 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { errMsg } from "@/lib/api";
 import { scriptFor } from "@/lib/demoScripts";
-import { speakLine, stopSpeech, synth } from "@/lib/speech";
+import { speakLine, stopSpeech, synth, unlockSpeech } from "@/lib/speech";
 import { getOutbox, pushOutbox, flushOutbox, getDraft, setDraft, newClientId } from "@/lib/outbox";
 
 const demoKey = (id) => `clinflow_demo_${id}`;
 
 // Owns capture state: dictation/demo streaming, device persistence, sync and interruption.
 export function useCapture({ id, enc, setEnc, api }) {
-  const [mode, setMode] = useState("wispr");
+  // Demo (simulated) first: it works with no extra apps or keys; Wispr Flow is one click away.
+  const [mode, setMode] = useState("demo");
   const [language, setLanguage] = useState("Mixed");
   const [speaker, setSpeaker] = useState("patient");
   const [state, setState] = useState("idle");
@@ -22,15 +23,16 @@ export function useCapture({ id, enc, setEnc, api }) {
   const timer = useRef(null);
   const demo = useRef({ line: Number(localStorage.getItem(demoKey(id)) || 0), word: 0 });
   const commitRef = useRef(null);
-  // Optional voice for the SIMULATED conversation (browser speech; off by default).
-  const [sound, setSoundState] = useState(false);
-  const soundRef = useRef(false);
+  // Voice for the SIMULATED conversation (browser speech; on by default, can be muted).
+  const [sound, setSoundState] = useState(!!synth);
+  const soundRef = useRef(!!synth);
   const speaking = useRef(false);
   const spokenLine = useRef(-1);
   const setSound = useCallback((on) => {
     soundRef.current = on;
     setSoundState(on);
-    if (!on) { stopSpeech(); speaking.current = false; spokenLine.current = -1; }
+    if (on) unlockSpeech();   // called from the click, so the browser allows the voice
+    else { stopSpeech(); speaking.current = false; spokenLine.current = -1; }
   }, []);
 
   useEffect(() => { if (enc?.patient?.language) setLanguage(enc.patient.language); }, [enc?.patient?.language]);
@@ -81,6 +83,26 @@ export function useCapture({ id, enc, setEnc, api }) {
 
   const startDemo = useCallback(() => {
     const script = scriptFor(enc.patient);
+    // Already fully played and saved: replay it (voice + text) without saving anything again.
+    if (demo.current.line >= script.length) {
+      const r = { line: 0, word: 0 };
+      const show = (t) => { liveRef.current = t; setLiveState(t); };
+      toast.info("Replaying the simulated conversation. It is already saved, nothing new is added.");
+      timer.current = setInterval(() => {
+        const line = script[r.line];
+        if (!line) { stopDemo(); show(""); setState("idle"); toast.info("Replay finished"); return; }
+        if (soundRef.current && spokenLine.current !== r.line) {
+          spokenLine.current = r.line;
+          speaking.current = true;
+          speakLine(line, () => { speaking.current = false; });
+        }
+        const words = line.text.split(" ");
+        if (r.word < words.length) { r.word += 1; show(words.slice(0, r.word).join(" ")); return; }
+        if (soundRef.current && speaking.current) return;
+        r.line += 1; r.word = 0;
+      }, 110);
+      return;
+    }
     timer.current = setInterval(() => {
       const d = demo.current;
       const line = script[d.line];
@@ -106,6 +128,7 @@ export function useCapture({ id, enc, setEnc, api }) {
       if (mode === "wispr") await commit();
       return;
     }
+    if (mode === "demo" && soundRef.current) unlockSpeech();   // must run inside the click, before any await
     if (enc.status === "waiting") await api.post(`/encounters/${id}/start`).then((r) => setEnc(r.data)).catch(() => {});
     setState("listening");
     if (mode === "demo") startDemo();
