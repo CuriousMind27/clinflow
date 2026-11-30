@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AudioLines, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { scriptFor } from "@/lib/demoScripts";
+import { synth, speakLine as speak } from "@/lib/speech";
 
 // Landing-page preview: plays the SIMULATED Rajesh conversation word by word and shows
 // what ClinFlow picks up as each line arrives. Runs entirely in the browser (no API, no key).
@@ -26,25 +27,6 @@ const Wave = ({ on }) => (
     ))}
   </div>
 );
-
-// Read a line aloud with the browser's built-in speech (no key, no network).
-// Indian English voice when available; nurse and patient get different pitches.
-const synth = typeof window !== "undefined" ? window.speechSynthesis : null;
-const pickVoice = () => {
-  const voices = synth?.getVoices() || [];
-  return voices.find((v) => v.lang === "en-IN") || voices.find((v) => v.lang?.startsWith("en")) || null;
-};
-const speak = (line, onEnd) => {
-  if (!synth) { onEnd(); return; }
-  const u = new SpeechSynthesisUtterance(line.text.replace(/\.\.\./g, ", "));
-  const voice = pickVoice();
-  if (voice) { u.voice = voice; u.lang = voice.lang; }
-  u.rate = 0.95;
-  u.pitch = line.speaker === "nurse" ? 1.25 : 0.85;
-  u.onend = onEnd;
-  u.onerror = onEnd;
-  synth.speak(u);
-};
 
 export default function DemoPreview() {
   const [pos, setPos] = useState({ line: 0, word: 0 });
