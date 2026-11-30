@@ -5,7 +5,8 @@ import { synth, speakLine as speak, unlockSpeech } from "@/lib/speech";
 
 // Landing-page preview: plays the SIMULATED Rajesh conversation word by word and shows
 // what ClinFlow picks up as each line arrives. Runs entirely in the browser (no API, no key).
-const SCRIPT = scriptFor({ name: "Rajesh" });
+const PATIENT = { name: "Rajesh", gender: "Male", language: "Kannada" };
+const SCRIPT = scriptFor(PATIENT);
 const WORD_MS = 120;
 const LINE_PAUSE_MS = 700;
 const END_HOLD_MS = 5000;
@@ -41,7 +42,7 @@ export default function DemoPreview() {
     if (!sound || !playing || !SCRIPT[pos.line] || spokenLine.current === pos.line) return;
     spokenLine.current = pos.line;
     setSpeaking(true);
-    speak(SCRIPT[pos.line], () => setSpeaking(false));
+    speak(SCRIPT[pos.line], () => setSpeaking(false), PATIENT);
   }, [sound, playing, pos.line]);
 
   // Stop any speech when sound is turned off, the demo pauses, or the page is left.
