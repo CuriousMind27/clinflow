@@ -1,5 +1,5 @@
 import { useRef } from "react";
-import { Mic, Pause, AlertTriangle } from "lucide-react";
+import { Mic, Pause, AlertTriangle, Volume2, VolumeX } from "lucide-react";
 import { Textarea } from "@/components/ui/textarea";
 
 const STATUS = {
@@ -21,7 +21,16 @@ export function MicDock({ cap }) {
   const { mode, state } = cap;
   return (
     <div className="rounded-3xl bg-navy p-6 text-white shadow-xl" data-testid="mic-dock">
-      <div className="flex justify-end"><ModeToggle mode={mode} onChange={cap.switchMode} /></div>
+      <div className="flex items-center justify-end gap-2">
+        {mode === "demo" && cap.canSpeak && (
+          <button type="button" onClick={() => cap.setSound(!cap.sound)} aria-pressed={cap.sound} data-testid="demo-sound-toggle"
+            aria-label={cap.sound ? "Turn simulated voice off" : "Turn simulated voice on"}
+            className={`flex items-center gap-1 rounded-full px-3 py-1 text-[11px] transition-colors ${cap.sound ? "bg-teal text-white" : "border border-white/15 bg-white/5 text-white/70 hover:text-white"}`}>
+            {cap.sound ? <Volume2 className="h-3.5 w-3.5" /> : <VolumeX className="h-3.5 w-3.5" />}{cap.sound ? "Sound on" : "Sound off"}
+          </button>
+        )}
+        <ModeToggle mode={mode} onChange={cap.switchMode} />
+      </div>
       <div className="flex flex-col items-center gap-4 pb-2 text-center">
         <button type="button" onClick={() => cap.toggleMic(() => dictRef.current?.focus())} data-testid="mic-toggle-btn" aria-label="Start or pause capture"
           className={`relative grid h-28 w-28 place-items-center rounded-full text-white shadow-lg transition-transform hover:scale-105 ${state === "listening" ? "bg-teal" : state === "interrupted" ? "bg-red-600" : "bg-white/10 ring-2 ring-teal"}`}>
