@@ -109,6 +109,11 @@ export default function VoiceWorkspace() {
       <OfflineNotice online={cap.online} pending={pendingCount} />
       <MicDock cap={cap} />
 
+      {enc.analysis?.sample && (
+        <p className="rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900" data-testid="sample-notice">
+          <span className="font-semibold">Sample result:</span> no AI key is set, so ClinFlow is showing built-in demo data for this synthetic patient. Add EMERGENT_LLM_KEY to use real AI extraction.
+        </p>
+      )}
       {reading && <p className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="reading-status"><Loader2 className="h-4 w-4 animate-spin text-teal" />ClinFlow is reading the conversation…</p>}
       {failedAt.current === saved && saved > analysed && (
         <p className="text-sm text-amber-800" data-testid="reading-failed">ClinFlow could not read the latest words. They are saved. <button type="button" className="font-semibold underline" onClick={() => { failedAt.current = -1; refresh(); }} data-testid="reading-retry-btn">Try again</button> or fill in the details by hand from the menu.</p>
