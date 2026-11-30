@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
-import { AudioLines, ShieldCheck, Languages, LifeBuoy, ArrowRight } from "lucide-react";
+import { ShieldCheck, Languages, LifeBuoy, ArrowRight } from "lucide-react";
 import { Brand } from "@/components/clinflow/Brand";
+import DemoPreview from "@/components/clinflow/DemoPreview";
 
 const STEPS = ["Capture", "Understand", "Clarify", "Recover", "Structure", "Validate", "Handover"];
 
@@ -9,14 +10,6 @@ const Feature = ({ icon: Icon, title, text }) => (
     <Icon className="h-5 w-5 text-teal" />
     <div className="mt-3 font-semibold text-navy">{title}</div>
     <p className="mt-1 text-sm text-muted-foreground">{text}</p>
-  </div>
-);
-
-const Wave = () => (
-  <div className="flex h-10 items-center gap-1">
-    {Array.from({ length: 28 }).map((_, i) => (
-      <span key={i} className="wave-bar" style={{ animationDelay: `${(i % 7) * 0.11}s` }} />
-    ))}
   </div>
 );
 
@@ -36,15 +29,7 @@ export default function Landing() {
             <Link to="/app" data-testid="landing-get-started-btn" className="inline-flex items-center gap-2 rounded-full bg-teal px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-teal-600">Open ClinFlow <ArrowRight className="h-4 w-4" /></Link>
           </div>
         </div>
-        <div className="rounded-3xl bg-navy p-6 text-white shadow-xl fade-up" style={{ animationDelay: "0.15s" }}>
-          <div className="flex items-center justify-between text-xs text-white/60"><span>CF-8401 · Rajesh Kumar, 56 · Kannada</span><span className="rounded-full bg-white/10 px-2 py-0.5">Demo preview</span></div>
-          <div className="mt-6 flex items-center gap-4">
-            <div className="relative grid h-16 w-16 place-items-center rounded-full bg-teal"><span className="mic-ring" /><span className="mic-ring delay" /><AudioLines className="h-7 w-7" /></div>
-            <Wave />
-          </div>
-          <p className="mt-6 text-sm italic text-white/80">“Madam, ede alli tumba bhaara ide… pain started 15… maybe 50 minutes ago.”</p>
-          <div className="mt-4 rounded-xl bg-white/10 p-3 text-sm"><span className="font-semibold text-amber-300">Ambiguous onset</span> — ask: “Was it fifteen or fifty minutes ago?”</div>
-        </div>
+        <DemoPreview />
       </section>
       <section className="mx-auto max-w-6xl px-6 pb-20">
         <div className="flex flex-wrap gap-2">{STEPS.map((s, i) => <span key={s} className="rounded-full border border-teal/30 bg-white px-3 py-1 text-xs font-medium text-navy">{i + 1}. {s}</span>)}</div>
