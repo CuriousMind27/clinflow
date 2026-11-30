@@ -1,0 +1,295 @@
+{
+  "build_now": "Choose the smallest useful set of features from the user's scope that delivers the fastest aha moment through a complete core workflow, honoring explicit user priorities.",
+  "project_overview": {
+    "name": "ClinFlow",
+    "tagline": "Bridging patient conversations and clinical decisions.",
+    "mission": "Voice-first clinical intelligence platform tailored for Indian hospitals, outpatient clinics, and Primary Healthcare Centres (PHCs). Powered by Wispr Flow for real-time multilingual conversational intake (Kannada, Tamil, Hindi, English, and code-mixed medical speech), translating ambient bedside dialogues into validated, triage-ready handover summaries for doctors.",
+    "core_workflow_loop": "Capture → Understand → Clarify → Recover → Structure → Validate → Handover",
+    "key_actors": [
+      {
+        "role": "Receptionist",
+        "primary_tasks": "Rapid patient search by ABHA ID/Phone/Name, demographic registration, language preference recording (Kannada/Tamil/Hindi/English/Hinglish/Kanglish), chief complaint logging, encounter creation, queue dispatch to Nursing triage.",
+        "context": "High throughput counter desk, noisy outpatient reception, needs minimal clicks and full keyboard speed."
+      },
+      {
+        "role": "Nurse",
+        "primary_tasks": "Primary user. Conducts conversational intake using prominent Wispr Flow voice dictation, monitors live speech-to-text, reviews extracted chief complaints/symptoms/durations, addresses AI-suggested contextual follow-up questions, captures vitals (BP, SpO2, Pulse, Temp), resolves incomplete captures, validates clinical summaries, and executes structured handover.",
+        "context": "Bedside or triage desk, wearing PPE/surgical masks, switching between patient conversation, touch, and voice commands."
+      },
+      {
+        "role": "Doctor",
+        "primary_tasks": "Receives nurse-validated handovers in queue, reviews structured summary side-by-side with raw transcript and audio snippet references, assesses urgent red-flag alerts, enters clinical observations/provisional diagnosis, updates encounter status to completed or referred.",
+        "context": "High-pressure consultation room with 3-5 minutes per patient; needs immediate glanceability of red flags, differential hints, and validated vitals."
+      },
+      {
+        "role": "Admin",
+        "primary_tasks": "User role management, voice recognition engine settings, clinical specialty prompt templates, audit trail inspection for clinical safety.",
+        "context": "Hospital IT or Medical Superintendent desk."
+      }
+    ]
+  },
+  "primary_workflow_design": {
+    "structure_choice": {
+      "selected": "Split-Pane Conversational Clinical Workspace with Persistent Queue Drawer and Prominent Center Mic Dock",
+      "alternative_considered": "Multi-Step Modal Wizard (Intake -> Extract -> Review -> Validate)",
+      "rationale": "A multi-step modal isolates tasks and causes high cognitive overhead when a patient suddenly volunteers additional history midway through vitals entry. The split-pane workspace keeps the prominent Wispr Flow voice control and live editable transcript on the left (52% width) while the real-time extracted clinical entities, AI follow-ups, and vitals live on the right (48% width). Interrupted encounters immediately trigger an inline Recovery Ribbon rather than blocking the nurse in an un-closable dialog."
+    },
+    "voice_interaction_model": {
+      "layer": "Wispr Flow Designated Clinical Voice Layer",
+      "modes": [
+        {
+          "mode_id": "wispr_native",
+          "label": "Wispr Flow Active",
+          "behavior": "Direct hardware or desktop client bridge piping high-accuracy streaming transcription into active clinical transcript textarea."
+        },
+        {
+          "mode_id": "simulated_demo",
+          "label": "Wispr Flow Demo Simulation",
+          "behavior": "Clearly labeled simulation streaming multilingual realistic patient-nurse transcripts (e.g. Kannada-English or Hindi-English mixed) for training and evaluation."
+        },
+        {
+          "mode_id": "structured_manual",
+          "label": "Direct Manual Typing / Dictation Backup",
+          "behavior": "Instant keyboard fallback with continuous autosave (timestamped every keystroke/pause) ensuring zero clinical data loss during Wi-Fi drops."
+        }
+      ],
+      "visual_hierarchy": "The Microphone button is the primary focal anchor: 64x64px interactive circular button with dual-ring audio wave pulse animation when listening, prominent state badges ('Listening via Wispr Flow', 'Processing Clinical Entities', 'Paused', 'Reconnecting'), and single-tap spacebar shortcut."
+    },
+    "data_provenance_contract": {
+      "patient_reported": {
+        "label": "Patient-Reported",
+        "visual_treatment": "Care Mist pill with teal outline, italicized quote snippet showing raw linguistic phrase (e.g. 'ಎದೆ ಉರಿ / Chaati me jalan')."
+      },
+      "nurse_measured": {
+        "label": "Nurse-Measured",
+        "visual_treatment": "Clinical Navy badge with tabular figures, verified timestamp, and nurse staff ID."
+      },
+      "ai_extracted": {
+        "label": "AI-Extracted (Wispr Intelligence)",
+        "visual_treatment": "Subtle dashed amber/teal border with inline 'Confirm / Reject / Edit' quick chips."
+      }
+    },
+    "urgent_alert_pathway": {
+      "trigger_criteria": "Extraction of red-flag clinical tokens: chest pain radiating to jaw/left arm, SpO2 < 92%, systolic BP > 180 or < 90, acute dyspnea, sudden neurological deficit, severe pediatric dehydration.",
+      "ui_behavior": "Immediate high-contrast Crimson Banner across top of Voice Workspace and Doctor Handover queue: 'URGENT CLINICIAN ATTENTION REQUIRED: Suspected Acute Coronary / Hypoxia'. Plays optional soft chime, pins encounter to top of Doctor triage queue with flashing status badge."
+    }
+  },
+  "information_architecture": {
+    "navigation_model": {
+      "desktop": "Slim Left Icon-Nav Rail (64px collapsed / 240px expanded) with dedicated workspace views by role, instant Role Switcher header pill (Receptionist, Nurse, Doctor, Admin) for prototype walkthrough, hospital unit selector (PHC Hebbal / OPD Card 04), and Wispr Flow engine status indicator.",
+      "mobile": "Bottom persistent action bar with large center Mic Quick-Action, sticky urgent alerts, and sliding sheet drawers for extracted clinical cards.",
+      "tradeoff_vs_horizontal": "A vertical sidebar maximizes vertical scanning space for long transcripts and clinical vitals tables, leaving 100% viewport height for the twin-panel clinical workspace."
+    },
+    "destinations": [
+      {
+        "id": "reception",
+        "title": "Reception & Intake",
+        "actor": "Receptionist",
+        "purpose": "Search or register patients, set language preference, assign token, send to Nurse triage."
+      },
+      {
+        "id": "nurse_dashboard",
+        "title": "Nurse Intake Queue",
+        "actor": "Nurse",
+        "purpose": "Overview of Waiting Patients, Active Voice Sessions, and Recovery-Required Encounters."
+      },
+      {
+        "id": "voice_workspace",
+        "title": "Voice Clinical Workspace",
+        "actor": "Nurse",
+        "purpose": "Primary engine: Live Wispr Flow mic, multilingual transcript, extracted entities, AI clarification questions, vitals capture."
+      },
+      {
+        "id": "recovery_validation",
+        "title": "Recovery & Validation",
+        "actor": "Nurse",
+        "purpose": "Audit trail, re-sync broken audio streams, reconcile discrepancies, sign off on clinical summary before doctor handover."
+      },
+      {
+        "id": "doctor_dashboard",
+        "title": "Doctor Handover & OPD",
+        "actor": "Doctor",
+        "purpose": "Triage board with urgent alert banners, validated handover summaries, source snippet inspection, quick observations."
+      },
+      {
+        "id": "admin_settings",
+        "title": "Hospital Ops & Voice Settings",
+        "actor": "Admin",
+        "purpose": "Wispr Flow microphone sensitivity, regional dialect profiles (Kannada/Tamil/Hindi), role assignment."
+      }
+    ]
+  },
+  "view_specifications": {
+    "reception_intake": {
+      "route": "/reception",
+      "primary_actor": "Receptionist",
+      "critical_questions": "Is this an existing hospital file or new patient? What is their native speaking language? What is the main chief symptom?",
+      "layout_composition": "Two-column layout. Left column (40%): Rapid patient search (ABHA ID, Phone, MRN) with live suggestions. Right column (60%): New Patient Quick-Check-in Card with Indian phonetics keyboard hints, primary language toggle pills (Kannada, Tamil, Hindi, English, Bilingual), urgent fast-track checkbox, and 1-click 'Create & Dispatch to Nurse' button.",
+      "state_handling": {
+        "empty": "Clean illustration of OPD reception token desk with 'Scan ABHA QR or Type Mobile Number' prompt.",
+        "success_feedback": "Toast: 'Encounter #CF-8492 created • Dispatched to Triage Station 2 (Sister Mary)' with instant print/SMS token action."
+      }
+    },
+    "nurse_dashboard": {
+      "route": "/nurse",
+      "primary_actor": "Nurse",
+      "critical_questions": "Who is next in line? Which room has an interrupted recording that needs recovery? Are there urgent vitals?",
+      "layout_composition": "Top KPI metric cards (Waiting, In Voice Intake, Recovery Required, Handed Over Today). Three segmented tabs: 'Active Queue (6)', 'Needs Recovery (2 - flagged with warning amber)', 'Completed Handovers (18)'. Each queue row displays Token #, Patient Name, Age/Gender, Preferred Language badge, Chief Complaint snippet, Wait Time, and a prominent 'Start Wispr Intake' primary button.",
+      "state_handling": {
+        "recovery_badge": "Amber pulsing badge: 'Session interrupted 4m ago • 72% audio recovered'."
+      }
+    },
+    "voice_workspace": {
+      "route": "/nurse/workspace/:id",
+      "primary_actor": "Nurse",
+      "critical_questions": "Is Wispr Flow recording clearly? What symptoms did the patient mention in their mother tongue? What questions should I clarify next? What are the patient's vitals?",
+      "layout_composition": "Header banner: Patient details (Ramesh Gowda, 54M, Kannada/English, ABHA #91-2041-8821), Wispr status badge ('Wispr Flow v2.4 Connected - Low Latency Stream'), Autosave status ('Saved 2s ago to local EHR cache'). Split Workspace: Left Panel (Live Voice Intake): Large floating Wispr Mic dock with pulsing soundwave visualizer, input language switch (Kannada, Tamil, Hindi, English), live streaming transcript textarea with inline edit pencil, and Wispr Flow demo simulated dialogue launcher. Right Panel (Clinical Intelligence & Vitals): Three collapsible cards: 1. Extracted Symptoms & History of Present Illness (with confidence scores and source quote chips), 2. AI Follow-up Clarification Prompts (e.g. 'Ask if chest discomfort increases with exertion or food intake?'), 3. Triage Vitals Grid (BP, Heart Rate, SpO2, Temp, Blood Sugar) with auto-flagging of out-of-range values. Footer bar: 'Review & Validate Handover' button with completion indicator (4/5 fields confirmed).",
+      "state_handling": {
+        "interruption_recovery": "If mic disconnects or browser reloads, an inline Recovery Banner appears: 'Recording interrupted. 182 words restored from safe cache. Options: [Reconnect Wispr Mic] [Continue via Text] [Finalize Extracted]'."
+      }
+    },
+    "recovery_and_validation": {
+      "route": "/nurse/validate/:id",
+      "primary_actor": "Nurse",
+      "critical_questions": "Are the AI extractions 100% accurate before signing my name? Are all red flags verified? Is the handover ready for Dr. Sharma?",
+      "layout_composition": "Side-by-side reconciliation canvas. Left: Verbatim Transcript with interactive timestamp links. Middle: Structured Clinical Handover Card (HPI, Physical Vitals, Suspected Severity, Allergies, Current Meds) with click-to-edit inline fields. Right: Nurse Sign-off & Audit Panel showing provenance breakdown (85% Patient-reported, 15% Nurse-entered). Action Bar: Secondary 'Re-open Voice Intake', Primary 'Sign & Transfer to Doctor Queue'.",
+      "state_handling": {
+        "validation_guard": "Requires explicit checkbox: 'I confirm clinical vitals and symptom duration have been cross-checked with the patient'."
+      }
+    },
+    "doctor_dashboard": {
+      "route": "/doctor",
+      "primary_actor": "Doctor",
+      "critical_questions": "Which patient is critically unstable? What did the nurse already establish so I don't repeat questions? What are the key symptom timelines?",
+      "layout_composition": "Top: Persistent Crimson Urgent Alert Marquee (shows any triage patient with SpO2 < 92% or acute angina). Main Area: Master-Detail clinical view. Left (35%): Validated Triage Queue with triage priority tags (Priority 1 Red, Priority 2 Yellow, Priority 3 Green). Right (65%): Active Clinical Handover Record featuring: Quick Synopsis summary pill, Vitals strip with trend indicators, Structured HPI with source-quote tooltips back to original Kannada/Tamil audio snippets, Doctor Observation & Prescription composer, and 'Mark Consultation Complete / Refer to Ward' button.",
+      "state_handling": {
+        "urgent_priority": "Pulsing red left border on patient card with instant 'View Red Flag Analysis' modal."
+      }
+    }
+  },
+  "visual_system": {
+    "direction_rationale": "Direction: 'Humane Clinical Precision' — Crisp, high-trust healthcare SaaS combining deep oceanic navy surfaces for clinical authority, vivid teal accents for the active voice stream, and warm Care Mist backgrounds that soften clinical anxiety. Rejects cold sterile grays in favor of warm tinted neutrals suited for long nursing shifts under fluorescent hospital lighting.",
+    "color_palette_oklch": {
+      "primary_brand": {
+        "clinical_navy": "oklch(0.309 0.056 242.2)",
+        "clinical_navy_hover": "oklch(0.260 0.050 242.0)",
+        "clinical_navy_light": "oklch(0.920 0.020 242.0)"
+      },
+      "accent_voice": {
+        "flow_teal": "oklch(0.622 0.105 186.6)",
+        "flow_teal_hover": "oklch(0.523 0.089 186.7)",
+        "flow_teal_soft": "oklch(0.930 0.035 186.6)",
+        "flow_teal_glow": "oklch(0.750 0.120 186.6 / 0.25)"
+      },
+      "surfaces": {
+        "care_mist_bg": "oklch(0.970 0.008 189.8)",
+        "surface_card": "oklch(1.000 0.000 0.0)",
+        "surface_elevated": "oklch(0.990 0.003 189.8)",
+        "surface_subtle": "oklch(0.950 0.012 189.8)",
+        "surface_dark": "oklch(0.180 0.030 242.0)"
+      },
+      "text": {
+        "text_primary": "oklch(0.200 0.035 242.0)",
+        "text_secondary": "oklch(0.460 0.025 242.0)",
+        "text_muted": "oklch(0.620 0.018 242.0)",
+        "text_inverse": "oklch(0.990 0.005 189.8)"
+      },
+      "borders": {
+        "border_subtle": "oklch(0.910 0.010 189.8)",
+        "border_medium": "oklch(0.830 0.020 189.8)",
+        "border_focus": "oklch(0.622 0.105 186.6)"
+      },
+      "semantic_feedback": {
+        "alert_red": "oklch(0.587 0.198 25.2)",
+        "alert_red_soft": "oklch(0.936 0.031 17.7)",
+        "warning_amber": "oklch(0.666 0.157 58.3)",
+        "warning_amber_soft": "oklch(0.962 0.058 95.6)",
+        "success_green": "oklch(0.596 0.127 163.2)",
+        "success_green_soft": "oklch(0.950 0.030 163.2)",
+        "info_blue": "oklch(0.539 0.134 248.8)",
+        "info_blue_soft": "oklch(0.951 0.025 236.8)"
+      }
+    },
+    "typography": {
+      "family": "IBM Plex Sans, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+      "mono_family": "'IBM Plex Mono', monospace",
+      "font_rationale": "IBM Plex Sans has exceptional humanist legibility, compact letterforms for multi-column clinical EHR tables, native tabular numerals for blood pressure and SpO2 readings, and clear rendering of transliterated Indic patient names. Monospace is strictly reserved for ABHA IDs, token keys, and audio timestamps.",
+      "scale": {
+        "display_metric": { "size": "2.25rem", "line_height": "2.5rem", "weight": "600", "letter_spacing": "-0.01em" },
+        "heading_l": { "size": "1.5rem", "line_height": "2rem", "weight": "600", "letter_spacing": "-0.01em" },
+        "heading_m": { "size": "1.25rem", "line_height": "1.75rem", "weight": "600", "letter_spacing": "0" },
+        "heading_s": { "size": "1.0rem", "line_height": "1.5rem", "weight": "600", "letter_spacing": "0" },
+        "body_primary": { "size": "0.9375rem", "line_height": "1.375rem", "weight": "400", "letter_spacing": "0" },
+        "body_secondary": { "size": "0.875rem", "line_height": "1.25rem", "weight": "400", "letter_spacing": "0" },
+        "table_numerical": { "size": "0.875rem", "line_height": "1.25rem", "weight": "500", "font_feature": "tnum" },
+        "caption_label": { "size": "0.75rem", "line_height": "1.0rem", "weight": "600", "letter_spacing": "0.04em", "transform": "uppercase" }
+      }
+    },
+    "spacing_and_elevation": {
+      "base_unit": "4px",
+      "container_radii": {
+        "button": "8px",
+        "card": "12px",
+        "pill": "9999px",
+        "mic_fab": "50%"
+      },
+      "shadows": {
+        "card": "0 1px 3px 0 oklch(0.309 0.056 242.2 / 0.06), 0 1px 2px -1px oklch(0.309 0.056 242.2 / 0.04)",
+        "dropdown": "0 4px 6px -1px oklch(0.309 0.056 242.2 / 0.08), 0 2px 4px -2px oklch(0.309 0.056 242.2 / 0.06)",
+        "mic_active_glow": "0 0 0 8px oklch(0.622 0.105 186.6 / 0.22), 0 0 24px 4px oklch(0.622 0.105 186.6 / 0.35)",
+        "urgent_pulse": "0 0 0 4px oklch(0.587 0.198 25.2 / 0.25)"
+      }
+    }
+  },
+  "interactive_states_and_recovery": {
+    "voice_state_matrix": {
+      "idle": {
+        "mic_icon": "MicrophoneDefault",
+        "mic_color": "oklch(0.309 0.056 242.2)",
+        "badge_text": "Click to Start Intake",
+        "live_action": "Press Spacebar or Click Mic"
+      },
+      "listening": {
+        "mic_icon": "MicrophoneActiveAnimated",
+        "mic_color": "oklch(0.622 0.105 186.6)",
+        "badge_text": "Wispr Flow Listening • Kannada + English",
+        "wave_effect": "Dual-ring expanding ripple with real-time decibel flutter"
+      },
+      "processing": {
+        "mic_icon": "LoaderSpinning",
+        "mic_color": "oklch(0.666 0.157 58.3)",
+        "badge_text": "Structuring Clinical Entities...",
+        "wave_effect": "Gentle slow breath"
+      },
+      "interrupted": {
+        "mic_icon": "AlertTriangle",
+        "mic_color": "oklch(0.587 0.198 25.2)",
+        "badge_text": "Voice Connection Dropped",
+        "recovery_actions": [
+          "Auto-switched to Local Text Buffer",
+          "One-click 'Reconnect Wispr Mic'",
+          "One-click 'Continue Manually'"
+        ]
+      }
+    },
+    "autosave_guarantee": {
+      "cadence": "Debounced 500ms after last speech token or manual keystroke",
+      "feedback_location": "Top right header badge beside encounter token",
+      "label_format": "Saved to Local Cache • 14:08:22 IST"
+    }
+  },
+  "multilingual_clinical_context": {
+    "supported_locales": [
+      { "code": "kn-IN", "name": "Kannada", "script_sample": "ಎದೆ ನೋವು ಮತ್ತು ಉಸಿರಾಟದ ತೊಂದರೆ" },
+      { "code": "ta-IN", "name": "Tamil", "script_sample": "மார்பு வலி மற்றும் மூச்சுத்திணறல்" },
+      { "code": "hi-IN", "name": "Hindi", "script_sample": "सीने में दर्द और सांस लेने में कठिनाई" },
+      { "code": "en-IN", "name": "Indian English", "script_sample": "Chest discomfort since 3 days with exertion" },
+      { "code": "mixed", "name": "Code-Mixed (Kanglish / Hinglish)", "script_sample": "Nenne night inda chest pain ide, heavy breath aagthide" }
+    ],
+    "extraction_mapping": "Translates dialect colloquialisms (e.g. 'Chaati me jakdan' or 'Nenju vali') into standardized SNOMED-CT / ICD-10 clinical tokens ('Acute Retro-sternal Chest Pain') while keeping the original verbatim phrase attached as proof."
+  },
+  "compliance_and_attribution": {
+    "wispr_flow_branding": "Display 'Powered by Wispr Flow' badge within Voice Capture Bar, settings pane, and clinical confidence tooltips. Keep clean, non-intrusive, and technically accurate.",
+    "clinical_safety_notice": "Disclaimer at bottom of nurse and doctor workspaces: 'AI assistive transcription: Clinicians retain final responsibility for validation before medical orders or prescriptions.'"
+  }
+}
