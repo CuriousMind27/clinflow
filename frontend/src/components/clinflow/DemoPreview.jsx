@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { AudioLines, Play, RotateCcw } from "lucide-react";
+import { AudioLines, Play, RotateCcw, Volume2, VolumeX } from "lucide-react";
 import { scriptFor } from "@/lib/demoScripts";
 
 // Landing-page preview: plays the SIMULATED Rajesh conversation word by word and shows
@@ -27,22 +27,63 @@ const Wave = ({ on }) => (
   </div>
 );
 
+// Read a line aloud with the browser's built-in speech (no key, no network).
+// Indian English voice when available; nurse and patient get different pitches.
+const synth = typeof window !== "undefined" ? window.speechSynthesis : null;
+const pickVoice = () => {
+  const voices = synth?.getVoices() || [];
+  return voices.find((v) => v.lang === "en-IN") || voices.find((v) => v.lang?.startsWith("en")) || null;
+};
+const speak = (line, onEnd) => {
+  if (!synth) { onEnd(); return; }
+  const u = new SpeechSynthesisUtterance(line.text.replace(/\.\.\./g, ", "));
+  const voice = pickVoice();
+  if (voice) { u.voice = voice; u.lang = voice.lang; }
+  u.rate = 0.95;
+  u.pitch = line.speaker === "nurse" ? 1.25 : 0.85;
+  u.onend = onEnd;
+  u.onerror = onEnd;
+  synth.speak(u);
+};
+
 export default function DemoPreview() {
   const [pos, setPos] = useState({ line: 0, word: 0 });
   const [playing, setPlaying] = useState(true);
+  const [sound, setSound] = useState(false);
+  const [speaking, setSpeaking] = useState(false);
   const timer = useRef(null);
+  const spokenLine = useRef(-1);
+
+  // Start speaking each line as it begins (only when sound is on).
+  useEffect(() => {
+    if (!sound || !playing || !SCRIPT[pos.line] || spokenLine.current === pos.line) return;
+    spokenLine.current = pos.line;
+    setSpeaking(true);
+    speak(SCRIPT[pos.line], () => setSpeaking(false));
+  }, [sound, playing, pos.line]);
+
+  // Stop any speech when sound is turned off, the demo pauses, or the page is left.
+  useEffect(() => {
+    if (sound && playing) return undefined;
+    synth?.cancel();
+    setSpeaking(false);
+    spokenLine.current = -1;
+    return undefined;
+  }, [sound, playing]);
+  useEffect(() => () => synth?.cancel(), []);
 
   useEffect(() => {
     if (!playing) return undefined;
     const line = SCRIPT[pos.line];
     let next;
     let wait = WORD_MS;
-    if (!line) { next = { line: 0, word: 0 }; wait = END_HOLD_MS; }                  // loop
+    if (!line) { next = { line: 0, word: 0 }; wait = END_HOLD_MS; spokenLine.current = -1; }   // loop
     else if (pos.word < line.text.split(" ").length) next = { ...pos, word: pos.word + 1 };
+    else if (sound && speaking) return undefined;                       // wait for the voice to finish the line
     else { next = { line: pos.line + 1, word: 0 }; wait = LINE_PAUSE_MS; }
     timer.current = setTimeout(() => setPos(next), wait);
     return () => clearTimeout(timer.current);
-  }, [pos, playing]);
+  }, [pos, playing, sound, speaking]);
 
   const done = pos.line >= SCRIPT.length;
   const current = SCRIPT[Math.min(pos.line, SCRIPT.length - 1)];
@@ -65,6 +106,14 @@ export default function DemoPreview() {
           {done ? <RotateCcw className="h-7 w-7" /> : playing ? <AudioLines className="h-7 w-7" /> : <Play className="h-7 w-7" />}
         </button>
         <Wave on={live} />
+        {synth && (
+          <button type="button" onClick={() => { setSound((s) => !s); setPlaying(true); }}
+            className={`ml-auto flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors ${sound ? "bg-teal text-white" : "bg-white/10 text-white/80 hover:bg-white/20"}`}
+            aria-label={sound ? "Turn sound off" : "Turn sound on"} aria-pressed={sound} data-testid="demo-preview-sound">
+            {sound ? <Volume2 className="h-4 w-4" /> : <VolumeX className="h-4 w-4" />}
+            {sound ? "Sound on" : "Sound off"}
+          </button>
+        )}
       </div>
       <div className="mt-6 min-h-[72px]" aria-live="polite">
         <div className="text-[11px] font-semibold uppercase tracking-wider text-white/50">
