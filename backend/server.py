@@ -22,10 +22,11 @@ load_dotenv(ROOT_DIR / '.env')
 
 try:  # launched as `backend.server` (the default)
     from backend.clerk_auth import clerk_router, require_user
-    from backend import clinical_ai, emailer
+    from backend import clinical_ai, demo_samples, emailer
 except ModuleNotFoundError:  # launched from inside backend/ as `server`
     from clerk_auth import clerk_router, require_user
     import clinical_ai
+    import demo_samples
     import emailer
 
 mongo_url = os.environ.get('MONGO_URL', 'mongodb://localhost:27017')
@@ -471,11 +472,15 @@ async def analyze(enc_id: str, member: dict = Depends(NURSE)):
         raise HTTPException(400, "Capture or type some conversation first")
     nurse_fields = {k: v["value"] for k, v in enc["fields"].items() if v.get("status") in ("confirmed", "edited")}
     answered = [f for f in enc["follow_ups"] if f["status"] != "open"]
+    sample = False
     try:
         result = await clinical_ai.extract(_transcript(enc), enc["patient"]["language"], nurse_fields,
                                            [{"q": f["question"], "a": f.get("answer", "")} for f in answered])
     except clinical_ai.KeyNotSet:
-        raise HTTPException(503, AI_KEY_MSG)
+        # No key: demo patients get built-in, clearly-labelled sample results.
+        if not demo_samples.is_demo_patient(enc["patient"].get("name", "")):
+            raise HTTPException(503, AI_KEY_MSG)
+        result, sample = demo_samples.extract(_transcript(enc), enc["patient"]["name"]), True
     except Exception as exc:
         logger.error("Extraction failed: %s", exc)
         raise HTTPException(502, "Clinical extraction is unavailable right now. Your transcript is saved; "
@@ -504,7 +509,8 @@ async def analyze(enc_id: str, member: dict = Depends(NURSE)):
     enc = await _save(enc_id, {"$set": {"fields": fields, "follow_ups": kept + new_fu, "ambiguities": ambiguities,
                                         "contradictions": contradictions, "analysis": {
                                             "at": now(), "languages": result.get("languages_detected") or [],
-                                            "red_flags": ai_flags, "segments_analysed": len(enc["segments"])}}},
+                                            "red_flags": ai_flags, "segments_analysed": len(enc["segments"]),
+                                            "sample": sample}}},
                       member, "ai_extraction", f"{len(new_fu)} follow-ups")
     await _raise_urgent(enc, ai_flags + _rule_flags(enc), member)
     return _decorate(await _get(enc_id, member))
@@ -669,7 +675,7 @@ async def generate_summary(enc_id: str, member: dict = Depends(NURSE)):
     try:
         text = await clinical_ai.summarise(_summary_payload(enc))
     except clinical_ai.KeyNotSet:
-        raise HTTPException(503, AI_KEY_MSG)
+        text = demo_samples.summarise(_summary_payload(enc))  # labelled sample, built from the encounter data
     except Exception as exc:
         logger.error("Summary failed: %s", exc)
         raise HTTPException(502, "Summary generation is unavailable right now. You can write the summary manually.")
@@ -705,7 +711,7 @@ async def generate_patient_summary(enc_id: str, member: dict = Depends(NURSE)):
     try:
         text = await clinical_ai.patient_summary(enc["summary"]["text"], language, bool(enc["urgent"].get("flagged")))
     except clinical_ai.KeyNotSet:
-        raise HTTPException(503, AI_KEY_MSG)
+        text = demo_samples.patient_summary(enc["summary"]["text"], language, bool(enc["urgent"].get("flagged")))
     except Exception as exc:
         logger.error("Patient summary failed: %s", exc)
         raise HTTPException(502, "Patient summary generation is unavailable right now. You can write it manually.")
