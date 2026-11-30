@@ -94,7 +94,7 @@ export function useCapture({ id, enc, setEnc, api }) {
         if (soundRef.current && spokenLine.current !== r.line) {
           spokenLine.current = r.line;
           speaking.current = true;
-          speakLine(line, () => { speaking.current = false; });
+          speakLine(line, () => { speaking.current = false; }, enc.patient);
         }
         const words = line.text.split(" ");
         if (r.word < words.length) { r.word += 1; show(words.slice(0, r.word).join(" ")); return; }
@@ -110,7 +110,7 @@ export function useCapture({ id, enc, setEnc, api }) {
       if (soundRef.current && spokenLine.current !== d.line) {
         spokenLine.current = d.line;
         speaking.current = true;
-        speakLine(line, () => { speaking.current = false; });
+        speakLine(line, () => { speaking.current = false; }, enc.patient);
       }
       const words = line.text.split(" ");
       if (d.word < words.length) { d.word += 1; setLive(words.slice(0, d.word).join(" ")); return; }
